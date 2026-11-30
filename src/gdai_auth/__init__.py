@@ -34,11 +34,15 @@ from gdai_auth.company_roles import (
     strongest_role,
 )
 from gdai_auth.keycloak import (
+    ASSISTANT_CLIENT_ID,
+    NOT_THROUGH_THE_ASSISTANT_CODE,
     AuthProviderUnavailable,
     InvalidToken,
     KeycloakConfig,
     KeycloakUser,
     KeycloakValidator,
+    NotThroughTheAssistant,
+    ensure_not_via_assistant,
 )
 from gdai_auth.redaction import REDACTED, SENSITIVE_HEADERS, redact_headers
 from gdai_auth.service_token import (
@@ -54,9 +58,11 @@ from gdai_auth.webhook_signature import (
 )
 
 __all__ = [
+    "ASSISTANT_CLIENT_ID",
     "COMPANY_ROLE_REQUIRED_CODE",
     "DEFAULT_SERVICE_COMPANY_ROLE",
     "MANAGERS_SUBGROUP",
+    "NOT_THROUGH_THE_ASSISTANT_CODE",
     "OWNERS_SUBGROUP",
     "PLATFORM_ADMIN_ROLES",
     "REDACTED",
@@ -70,12 +76,14 @@ __all__ = [
     "KeycloakConfig",
     "KeycloakUser",
     "KeycloakValidator",
+    "NotThroughTheAssistant",
     "InvalidServiceToken",
     "InvalidSignature",
     "ServiceTokenProvider",
     "company_access",
     "company_group_path",
     "company_role",
+    "ensure_not_via_assistant",
     "expected_signature",
     "has_at_least",
     "is_platform_admin",

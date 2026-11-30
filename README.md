@@ -59,6 +59,31 @@ Keycloak; the token is the source.
 No FastAPI here either: `CompanyRoleRequired` carries `code`, `required` and
 `actual`, and each service turns it into a 403 in its own error format.
 
+## Assistant tokens
+
+The GD.AI Assistant calls services with the token of the person it is
+answering, obtained through the Keycloak client `gdai-assistant`
+(`ASSISTANT_CLIENT_ID`). That token carries the same claims as the person's
+screen token, groups and roles included, so `company_role` and
+`require_company_role` work unchanged. The only difference is
+`azp = "gdai-assistant"`, exposed as `user.via_assistant`.
+
+A route that the person may use but the Assistant must not use on their behalf
+refuses it explicitly:
+
+```python
+from gdai_auth import NotThroughTheAssistant, ensure_not_via_assistant
+
+try:
+    ensure_not_via_assistant(user)
+except NotThroughTheAssistant as exc:
+    raise ApiError(403, exc.code, "...")   # exc.code == "not_through_the_assistant"
+```
+
+`via_assistant` is a property derived from `raw`, not a constructor field, so
+code that builds `KeycloakUser` by hand keeps working and a hand-built user
+(the service principal included) is never treated as the Assistant.
+
 ## Service tokens
 
 ```python
@@ -183,6 +208,7 @@ and `uv.lock` records the commit. A release is a tag; each service moves to it
 in its own commit, so one service can run a new version while the rest stay on
 the old one.
 
+- `v0.5.0`: Assistant tokens (`ASSISTANT_CLIENT_ID`, `KeycloakUser.via_assistant`, `ensure_not_via_assistant`, `NotThroughTheAssistant`).
 - `v0.4.0`: company principal for service tokens (`resolve_company_principal`, `service_company_principal`, `is_service_token`, `is_service_principal`).
 - `v0.3.0`: company roles (`company_role`, `require_company_role`).
 - `v0.3.1`: same API, now on gdai-core `v0.2.2`.

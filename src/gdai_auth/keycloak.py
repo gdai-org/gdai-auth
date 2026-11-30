@@ -23,6 +23,11 @@ from jose import JWTError, jwt
 
 ALGORITHMS = ["RS256"]
 
+# Client do Keycloak pelo qual o Assistente do GD.AI obtém o token da pessoa a
+# quem responde. O token tem os mesmos claims do token de tela; só o `azp` muda.
+ASSISTANT_CLIENT_ID = "gdai-assistant"
+NOT_THROUGH_THE_ASSISTANT_CODE = "not_through_the_assistant"
+
 
 class InvalidToken(Exception):
     """O token não vale: assinatura, expiração, issuer ou audience.
@@ -52,6 +57,35 @@ class KeycloakUser:
     name: str | None
     preferred_username: str | None
     raw: Mapping[str, Any]
+
+    @property
+    def via_assistant(self) -> bool:
+        """O token foi emitido para o Assistente, agindo em nome da pessoa.
+
+        Derivado do `azp` em vez de campo do construtor: quem já monta
+        `KeycloakUser` à mão (testes, o principal de serviço) continua
+        funcionando, e não há como os dois discordarem.
+        """
+        return self.raw.get("azp") == ASSISTANT_CLIENT_ID
+
+
+class NotThroughTheAssistant(Exception):
+    """A operação existe para a pessoa, não para o Assistente agindo por ela.
+
+    O chamador responde 403: o token é válido e a pessoa teria permissão, mas
+    a ação não pode ser feita por esse caminho.
+    """
+
+    code = NOT_THROUGH_THE_ASSISTANT_CODE
+
+    def __init__(self, sub: str) -> None:
+        super().__init__(f"user {sub} cannot do this through the assistant")
+        self.sub = sub
+
+
+def ensure_not_via_assistant(user: KeycloakUser) -> None:
+    if user.via_assistant:
+        raise NotThroughTheAssistant(user.sub)
 
 
 @dataclass(frozen=True)
