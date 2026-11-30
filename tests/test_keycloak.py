@@ -146,6 +146,23 @@ async def test_token_valido_vira_usuario(chave, config):
     assert usuario.email == "quem@exemplo.com"
 
 
+async def test_token_do_assistente_vem_marcado(chave, config):
+    validador = montar(config, TransporteFalso({"keys": [chave.jwk()]}))
+
+    usuario = await validador.validate(chave.assinar(claims(azp="gdai-assistant")))
+
+    assert usuario.via_assistant is True
+    assert usuario.groups == ("/company-acme",)
+
+
+async def test_token_de_tela_nao_vem_marcado(chave, config):
+    validador = montar(config, TransporteFalso({"keys": [chave.jwk()]}))
+
+    usuario = await validador.validate(chave.assinar(claims(azp="lq-front")))
+
+    assert usuario.via_assistant is False
+
+
 async def test_roles_juntam_realm_e_client(chave, config):
     validador = montar(config, TransporteFalso({"keys": [chave.jwk()]}))
 
