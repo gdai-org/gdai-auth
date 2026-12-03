@@ -1,4 +1,4 @@
-"""Mecânica de autenticação compartilhada pelos serviços do GD.AI.
+"""Mecânica de autenticação compartilhada pelos serviços do Gdai.
 
 Separada do `gdai-core` por cadência de release: correção de autenticação às
 vezes precisa sair na hora, e não pode depender do que mais estiver commitado na

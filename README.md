@@ -1,6 +1,6 @@
 # gdai-auth
 
-Authentication mechanics shared by GD.AI services: Keycloak token validation,
+Authentication mechanics shared by Gdai services: Keycloak token validation,
 company roles, service tokens, webhook signatures, header redaction.
 
 Design and rationale: [lq-api#115](https://github.com/GD-Artifical-Inteligence/lq-api/issues/115).
@@ -61,7 +61,7 @@ No FastAPI here either: `CompanyRoleRequired` carries `code`, `required` and
 
 ## Assistant tokens
 
-The GD.AI Assistant calls services with the token of the person it is
+The Gdai Assistant calls services with the token of the person it is
 answering, obtained through the Keycloak client `gdai-assistant`
 (`ASSISTANT_CLIENT_ID`). That token carries the same claims as the person's
 screen token, groups and roles included, so `company_role` and
