@@ -23,7 +23,7 @@ from jose import JWTError, jwt
 
 ALGORITHMS = ["RS256"]
 
-# Client do Keycloak pelo qual o Assistente do GD.AI obtém o token da pessoa a
+# Client do Keycloak pelo qual o Assistente do Gdai obtém o token da pessoa a
 # quem responde. O token tem os mesmos claims do token de tela; só o `azp` muda.
 ASSISTANT_CLIENT_ID = "gdai-assistant"
 NOT_THROUGH_THE_ASSISTANT_CODE = "not_through_the_assistant"
